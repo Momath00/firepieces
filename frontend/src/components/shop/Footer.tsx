@@ -2,6 +2,7 @@
 
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { locationPath } from "@/lib/locations";
 import { Logo } from "@/components/ui/Logo";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -30,6 +31,7 @@ export function Footer() {
         <div>
           <h3 className="text-sm font-semibold text-white">{t.footer.help}</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
+            <li><Link className="hover:text-white" href={locationPath(lang)}>{t.locations.navLabel}</Link></li>
             <li>{t.footer.shippingPolicy}</li>
             <li>{t.footer.returns}</li>
             <li>{t.footer.contact}</li>
@@ -37,8 +39,12 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-page flex h-14 items-center justify-between text-xs">
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-xs">
           <p>© {new Date().getFullYear()} FirePieces. {t.footer.rights}</p>
+          <p>
+            {t.footer.geoData}{" "}
+            <a href="https://www.geonames.org" className="underline hover:text-white" rel="noopener">GeoNames</a> (CC BY 4.0)
+          </p>
           <p>Kidde · Ansul · Amerex · Perfect Fry</p>
         </div>
       </div>

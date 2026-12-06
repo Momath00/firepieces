@@ -24,7 +24,7 @@ from apps.locations.provinces import PROVINCES
 GEONAMES_URL = "https://download.geonames.org/export/dump/CA.zip"
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "data" / "canada.json.gz"
 # Codes de recensement et libellés génériques à ne pas présenter comme quartiers
-NOISE = re.compile(r"^(ct \d|quartier \d|district \d|ward \d|secteur \d)|^(est|ouest|nord|sud|centre|centre-nord|centre-sud|north|south|east|west|central)$", re.I)
+NOISE = re.compile(r"\d|^(est|ouest|nord|sud|centre|centre-nord|centre-sud|north|south|east|west|central)$", re.I)
 CITY_CODES = {"PPL", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLC", "PPLL", "PPLS", "PPLF", "PPLG"}
 
 
@@ -94,6 +94,17 @@ class Command(BaseCommand):
             return bool(p and p["pop"] > c["pop"] and distance_km(c["lat"], c["lng"], p["lat"], p["lng"]) < 40)
         sections += [c for c in cities if absorbed(c)]
         cities = [c for c in cities if not absorbed(c)]
+
+        # Localités sans population à moins de 12 km d'une métropole (≥ 500 000 hab.) : anciennes
+        # municipalités fusionnées (Old Toronto, North York…) → quartiers de la métropole
+        metros = [c for c in cities if c["pop"] >= 500_000]
+        def in_metro(c):
+            return c["pop"] == 0 and any(
+                m["prov"] == c["prov"] and distance_km(c["lat"], c["lng"], m["lat"], m["lng"]) < 12 for m in metros)
+        merged = [c for c in cities if in_metro(c)]
+        merged_ids = {c["id"] for c in merged}
+        sections += merged
+        cities = [c for c in cities if c["id"] not in merged_ids]
 
         # Slugs uniques par province : la plus peuplée garde le nom « propre »
         cities.sort(key=lambda c: (-c["pop"], c["id"]))

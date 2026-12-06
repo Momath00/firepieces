@@ -5,9 +5,17 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
+import type { Metadata } from "next";
 import { shop } from "@/lib/api";
+import { alternatesFor } from "@/lib/locations";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return { alternates: alternatesFor({ fr: "/fr", en: "/en" }, lang) };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

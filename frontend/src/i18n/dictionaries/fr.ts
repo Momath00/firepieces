@@ -1,3 +1,7 @@
+/** Contraction française devant un nom de lieu : à + Le → au, à + Les → aux. */
+const a = (place: string) =>
+  place.startsWith("Le ") ? `au ${place.slice(3)}` : place.startsWith("Les ") ? `aux ${place.slice(4)}` : `à ${place}`;
+
 const fr = {
   meta: {
     title: "FirePieces — Pièces pour systèmes d'extinction de cuisine",
@@ -280,12 +284,12 @@ const fr = {
     searchCity: "Rechercher une ville…",
     noCity: "Aucune ville ne correspond.",
     largestCities: "Principales villes",
-    cityTitle: (city: string) => `Pièces de systèmes d'extinction de cuisine à ${city}`,
-    cityMetaTitle: (city: string, prov: string) => `Pièces d'extinction de cuisine à ${city} (${prov}) — livraison rapide`,
+    cityTitle: (city: string) => `Pièces de systèmes d'extinction de cuisine ${a(city)}`,
+    cityMetaTitle: (city: string, prov: string) => `Pièces d'extinction de cuisine ${a(city)} (${prov}) — livraison rapide`,
     cityMetaDescription: (city: string, prov: string, min: number, max: number) =>
-      `Filtres, buses, fusibles et cartouches Kidde, Ansul, Amerex et Perfect Fry livrés à ${city}, ${prov} en ${min} à ${max} jours ouvrables. Commande en ligne.`,
+      `Filtres, buses, fusibles et cartouches Kidde, Ansul, Amerex et Perfect Fry livrés ${a(city)}, ${prov} en ${min} à ${max} jours ouvrables. Commande en ligne.`,
     cityIntro: (city: string, where: string, origin: string) =>
-      `FirePieces livre à ${city} ${where} les pièces de rechange des systèmes d'extinction automatique de cuisine commerciale : filtres à graisse, buses, fusibles, cartouches et câbles. Les commandes sont expédiées depuis ${origin}.`,
+      `FirePieces livre ${a(city)} ${where} les pièces de rechange des systèmes d'extinction automatique de cuisine commerciale : filtres à graisse, buses, fusibles, cartouches et câbles. Les commandes sont expédiées depuis ${origin}.`,
     estimatedDelivery: "Délai de livraison estimé",
     distance: (origin: string) => `Distance de notre entrepôt (${origin})`,
     local: "Livraison locale",
@@ -293,16 +297,16 @@ const fr = {
     freeShippingFrom: (amount: string) => `dès ${amount} d'achat`,
     population: "Population",
     rank: (n: number, where: string) => `${n === 1 ? "1re" : `${n}e`} ville ${where}`,
-    popularParts: (city: string) => `Pièces populaires livrées à ${city}`,
-    neighborhoodsTitle: (city: string) => `Quartiers desservis à ${city}`,
+    popularParts: (city: string) => `Pièces populaires livrées ${a(city)}`,
+    neighborhoodsTitle: (city: string) => `Quartiers desservis ${a(city)}`,
     neighborhoodsText: (city: string, n: number) => `Nous livrons dans les ${n} quartiers et secteurs de ${city}, entre autres :`,
     nearbyTitle: "Villes voisines desservies",
-    km: (n: number) => `${n} km`,
+    km: (n: number) => `${n.toLocaleString("fr-CA")} km`,
     faqTitle: "Questions fréquentes",
     faq: {
-      q1: (city: string) => `Livrez-vous des pièces de systèmes d'extinction à ${city} ?`,
-      a1: (city: string, where: string) => `Oui. Nous expédions partout ${where}, y compris à ${city}, par transporteur avec numéro de suivi.`,
-      q2: (city: string) => `Combien de temps faut-il pour recevoir ma commande à ${city} ?`,
+      q1: (city: string) => `Livrez-vous des pièces de systèmes d'extinction ${a(city)} ?`,
+      a1: (city: string, where: string) => `Oui. Nous expédions partout ${where}, y compris ${a(city)}, par transporteur avec numéro de suivi.`,
+      q2: (city: string) => `Combien de temps faut-il pour recevoir ma commande ${a(city)} ?`,
       a2: (min: number, max: number) => `Comptez ${min} à ${max} jours ouvrables après l'expédition. Les commandes passées avant 14 h sont expédiées le jour même.`,
       q3: "Quelles marques de systèmes sont prises en charge ?",
       a3: "Nous offrons des pièces compatibles avec les systèmes Kidde (WHDR), Ansul (R-102, Piranha), Amerex (KP), Perfect Fry, Pyro-Chem (Kitchen Knight II) et Range Guard.",
@@ -312,6 +316,21 @@ const fr = {
     ctaTitle: "Prêt à commander ?",
     ctaText: "Créez un compte, payez par carte de crédit et suivez votre colis en ligne.",
     ctaButton: "Voir le catalogue",
+    smallCommunity: "Petite localité",
+    hoodTitle: (hood: string, city: string) => `Pièces de systèmes d'extinction livrées ${a(hood)}, ${city}`,
+    hoodMetaTitle: (hood: string, city: string) => `Pièces d'extinction de cuisine — ${hood}, ${city}`,
+    hoodMetaDescription: (hood: string, city: string, min: number, max: number) =>
+      `Filtres, buses, fusibles et cartouches Kidde, Ansul, Amerex livrés dans le secteur ${hood} ${a(city)} en ${min} à ${max} jours ouvrables.`,
+    hoodIntro: (hood: string, city: string, where: string, km: number) =>
+      `Restaurants, cafétérias, hôtels et cuisines commerciales du secteur ${hood} (${km} km du centre de ${city}) : commandez vos pièces de systèmes d'extinction en ligne et recevez-les ${where} avec suivi du colis.`,
+    hoodOfCity: (city: string) => `Quartier de ${city}`,
+    allHoodsOf: (city: string, n: number) => `Voir les ${n} quartiers de ${city}`,
+    nearbyHoods: (city: string) => `Quartiers voisins ${a(city)}`,
+    fromCityCenter: (city: string) => `Du centre de ${city}`,
+    hoodFaq: {
+      q1: (hood: string) => `Livrez-vous dans le secteur ${hood} ?`,
+      a1: (hood: string, city: string) => `Oui, nous livrons partout ${a(city)}, y compris dans le secteur ${hood}, par transporteur avec numéro de suivi.`,
+    },
     breadcrumbHome: "Accueil",
   },
   footer: {
@@ -321,6 +340,7 @@ const fr = {
     shippingPolicy: "Livraison",
     returns: "Retours",
     contact: "Contact",
+    geoData: "Données géographiques :",
     rights: "Tous droits réservés.",
   },
   status: {

@@ -197,10 +197,6 @@ export function city(expected: Locale) {
     return (
       <div className="pb-16">
         <JsonLd data={localBusinessLd(c, lang, path)} />
-        <JsonLd data={{
-          "@context": "https://schema.org", "@type": "FAQPage",
-          mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-        }} />
 
         {/* En-tête */}
         <section className="relative overflow-hidden border-b border-zinc-200 bg-white">
@@ -223,7 +219,9 @@ export function city(expected: Locale) {
               <Stat icon={Clock} label={l.estimatedDelivery} value={l.deliveryDays(p.delivery_min, p.delivery_max)} />
               <Stat icon={Navigation} label={l.distance(c.origin)} value={c.distance_km < 40 ? l.local : l.km(c.distance_km)} />
               <Stat icon={Gift} label={l.freeShipping} value={l.freeShippingFrom(formatPrice(c.free_shipping_threshold, lang))} />
-              <Stat icon={Users} label={l.population} value={formatNumber(c.population, lang)} hint={l.rank(c.rank_in_province, where)} />
+              {c.population > 0
+                ? <Stat icon={Users} label={l.population} value={formatNumber(c.population, lang)} hint={l.rank(c.rank_in_province, where)} />
+                : <Stat icon={Users} label={l.population} value={l.smallCommunity} />}
             </dl>
           </div>
         </section>
@@ -244,8 +242,10 @@ export function city(expected: Locale) {
                 <h2 className="font-display text-2xl font-bold">{l.neighborhoodsTitle(c.name)}</h2>
                 <p className="mt-2 text-zinc-500">{l.neighborhoodsText(c.name, hoods.length)}</p>
                 <ul className="mt-5 flex flex-wrap gap-2">
-                  {hoods.map((h) => (
-                    <li key={h} className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-700">{h}</li>
+                  {c.neighborhoods.map((h) => (
+                    <li key={h.slug}>
+                      <Link href={`${path}/${h.slug}`} className="block rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-700 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700">{h.name}</Link>
+                    </li>
                   ))}
                 </ul>
               </section>
@@ -269,26 +269,8 @@ export function city(expected: Locale) {
             </section>
           </div>
 
-          <section>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">{l.faqTitle}</h2>
-            <div className="mt-6 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
-              {faq.map(([q, a], i) => (
-                <details key={q} className="group p-5 sm:p-6" open={i === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-                    {q}<span className="text-xl text-zinc-400 transition group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="mt-3 leading-relaxed text-zinc-600">{a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-
-          <section className="relative overflow-hidden rounded-3xl bg-ink px-6 py-12 text-center text-white sm:px-12">
-            <div aria-hidden className="absolute -bottom-24 left-1/2 size-96 -translate-x-1/2 rounded-full bg-brand-600/40 blur-3xl" />
-            <h2 className="relative font-display text-3xl font-bold">{l.ctaTitle}</h2>
-            <p className="relative mx-auto mt-3 max-w-xl text-zinc-400">{l.ctaText}</p>
-            <Link href={`/${lang}/products`} className="btn-primary relative mt-8 h-12 px-6 text-base">{l.ctaButton} <ArrowRight className="size-4" /></Link>
-          </section>
+          <Faq lang={lang} items={faq} />
+          <Cta lang={lang} />
         </div>
       </div>
     );
@@ -323,4 +305,151 @@ function localBusinessLd(c: CityDetail, lang: Locale, path: string) {
       containedInPlace: { "@type": "AdministrativeArea", name: provinceName(c.province, lang) },
     },
   };
+}
+
+function Faq({ lang, items }: { lang: Locale; items: string[][] }) {
+  const l = getDictionary(lang).locations;
+  return (
+    <section>
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      }} />
+      <h2 className="font-display text-2xl font-bold sm:text-3xl">{l.faqTitle}</h2>
+      <div className="mt-6 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
+        {items.map(([q, a], i) => (
+          <details key={q} className="group p-5 sm:p-6" open={i === 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+              {q}<span className="text-xl text-zinc-400 transition group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 leading-relaxed text-zinc-600">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Cta({ lang }: { lang: Locale }) {
+  const l = getDictionary(lang).locations;
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-ink px-6 py-12 text-center text-white sm:px-12">
+      <div aria-hidden className="absolute -bottom-24 left-1/2 size-96 -translate-x-1/2 rounded-full bg-brand-600/40 blur-3xl" />
+      <h2 className="relative font-display text-3xl font-bold">{l.ctaTitle}</h2>
+      <p className="relative mx-auto mt-3 max-w-xl text-zinc-400">{l.ctaText}</p>
+      <Link href={`/${lang}/products`} className="btn-primary relative mt-8 h-12 px-6 text-base">{l.ctaButton} <ArrowRight className="size-4" /></Link>
+    </section>
+  );
+}
+
+function Hero({ crumbs, badge, title, intro, children }: {
+  crumbs: { label: string; href: string }[]; badge: string; title: string; intro: string; children: React.ReactNode;
+}) {
+  return (
+    <section className="relative overflow-hidden border-b border-zinc-200 bg-white">
+      <div aria-hidden className="bg-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+      <div aria-hidden className="absolute -top-24 -right-24 size-96 rounded-full bg-brand-500/10 blur-3xl" />
+      <div className="container-page relative py-10 sm:py-14">
+        <Breadcrumbs items={crumbs} />
+        <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
+          <MapPin className="size-4" /> {badge}
+        </p>
+        <h1 className="mt-4 max-w-4xl font-display text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-zinc-600">{intro}</p>
+        <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</dl>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- Quartier */
+export function neighborhood(expected: Locale) {
+  type P = Params<{ province: string; city: string; neighborhood: string }>;
+  const load = (k: string, c: string, n: string) => orNotFound(locations.neighborhood(k, c, n));
+
+  async function generateMetadata({ params }: P): Promise<Metadata> {
+    const { lang: raw, province: key, city: citySlug, neighborhood: slug } = await params;
+    const lang = checkLang(raw, expected);
+    const l = getDictionary(lang).locations;
+    const h = await load(key, citySlug, slug);
+    return {
+      title: { absolute: l.hoodMetaTitle(h.name, h.city.name) },
+      description: l.hoodMetaDescription(h.name, h.city.name, h.province.delivery_min, h.province.delivery_max),
+      alternates: alternatesFor({
+        fr: locationPath("fr", h.province.slug_fr, h.city.slug, h.slug),
+        en: locationPath("en", h.province.slug_en, h.city.slug, h.slug),
+      }, lang),
+    };
+  }
+
+  async function Page({ params }: P) {
+    const { lang: raw, province: key, city: citySlug, neighborhood: slug } = await params;
+    const lang = checkLang(raw, expected);
+    const l = getDictionary(lang).locations;
+    const h = await load(key, citySlug, slug);
+    const p = h.province;
+    if (key !== provinceSlug(p, lang)) notFound();
+    const where = inProvince(p, lang);
+    const cityPath = locationPath(lang, provinceSlug(p, lang), h.city.slug);
+    const path = `${cityPath}/${h.slug}`;
+    const faq = [
+      [l.hoodFaq.q1(h.name), l.hoodFaq.a1(h.name, h.city.name)],
+      [l.faq.q2(h.name), l.faq.a2(p.delivery_min, p.delivery_max)],
+      [l.faq.q3, l.faq.a3],
+    ];
+    return (
+      <div className="pb-16">
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "Store", name: "FirePieces", url: absolute(`/${lang}`), "@id": absolute(path),
+          areaServed: {
+            "@type": "Place", name: `${h.name}, ${h.city.name}`,
+            geo: { "@type": "GeoCoordinates", latitude: h.latitude, longitude: h.longitude },
+            containedInPlace: { "@type": "City", name: h.city.name },
+          },
+        }} />
+        <Hero
+          crumbs={[
+            { label: l.breadcrumbHome, href: `/${lang}` },
+            { label: l.navLabel, href: locationPath(lang) },
+            { label: provinceName(p, lang), href: locationPath(lang, provinceSlug(p, lang)) },
+            { label: h.city.name, href: cityPath },
+            { label: h.name, href: path },
+          ]}
+          badge={l.hoodOfCity(h.city.name)}
+          title={l.hoodTitle(h.name, h.city.name)}
+          intro={l.hoodIntro(h.name, h.city.name, where, h.city_center_km)}
+        >
+          <Stat icon={Clock} label={l.estimatedDelivery} value={l.deliveryDays(p.delivery_min, p.delivery_max)} />
+          <Stat icon={Navigation} label={l.distance(h.origin)} value={h.distance_km < 40 ? l.local : l.km(h.distance_km)} />
+          <Stat icon={MapPin} label={l.fromCityCenter(h.city.name)} value={l.km(h.city_center_km)} />
+          <Stat icon={Gift} label={l.freeShipping} value={l.freeShippingFrom(formatPrice(h.free_shipping_threshold, lang))} />
+        </Hero>
+
+        <div className="container-page space-y-14 pt-14">
+          {h.nearby.length > 0 && (
+            <section className="card p-6 sm:p-8">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="font-display text-2xl font-bold">{l.nearbyHoods(h.city.name)}</h2>
+                <Link href={cityPath} className="text-sm font-semibold text-brand-600 hover:text-brand-700">{l.allHoodsOf(h.city.name, h.city.neighborhood_count)} →</Link>
+              </div>
+              <ul className="mt-5 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+                {h.nearby.map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`${cityPath}/${n.slug}`} className="group flex items-center justify-between border-b border-zinc-100 py-2.5 text-sm">
+                      <span className="font-medium text-zinc-700 group-hover:text-brand-600">{n.name}</span>
+                      <span className="text-zinc-400">{l.km(n.distance_km)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <Faq lang={lang} items={faq} />
+          <Cta lang={lang} />
+        </div>
+      </div>
+    );
+  }
+
+  return { Page, generateMetadata };
 }

@@ -112,10 +112,35 @@ de Stripe (montant, devise et n° de commande contrôlés). Annuler une commande
 docker compose exec backend python manage.py cancel_unpaid_orders
 ```
 
+## Référencement local (SEO) — provinces, villes, villages et quartiers
+Pages générées pour **13 provinces, ~18 900 villes et villages et ~3 150 quartiers** du Canada, en FR et EN :
+
+| Page | FR | EN |
+|---|---|---|
+| Canada | `/fr/livraison` | `/en/delivery` |
+| Province | `/fr/livraison/quebec` | `/en/delivery/quebec` |
+| Ville / village | `/fr/livraison/quebec/montreal` | `/en/delivery/quebec/montreal` |
+| Quartier | `/fr/livraison/quebec/montreal/le-plateau-mont-royal` | `/en/delivery/quebec/montreal/le-plateau-mont-royal` |
+
+Chaque page a un contenu propre (délai de livraison de la province, distance réelle depuis l'entrepôt,
+quartiers, villes ou quartiers voisins, FAQ), une balise canonique, les liens `hreflang` FR/EN et des données
+structurées schema.org (`Store`, `BreadcrumbList`, `FAQPage`). Pages générées à la demande puis mises en cache 24 h.
+
+- **Plan du site** : `/sitemap.xml` (index) → `/sitemaps/pages.xml`, `/sitemaps/cities-N.xml`, `/sitemaps/neighborhoods.xml`
+  (≈ 44 000 URL). À soumettre dans Google Search Console et Bing Webmaster Tools.
+- **robots.txt** : `/robots.txt` (exclut admin, compte, panier, paiement).
+- **Production** : définir `NEXT_PUBLIC_SITE_URL=https://firepieces.ca`.
+- **Délais de livraison** par province : à ajuster dans l'admin Django → *Provinces*. Une ville ou un quartier
+  peut être retiré du site (case *is_active*).
+- **Données** : GeoNames (geonames.org, licence CC-BY 4.0 — mention requise). Fichier compact fourni :
+  `backend/apps/locations/data/canada.json.gz`, importé automatiquement au premier démarrage.
+  Mise à jour : `python manage.py build_locations_data` (télécharge GeoNames) puis
+  `python manage.py import_locations`.
+
 ## Tests
 ```bash
-docker compose exec backend pytest                 # 65 tests : catalogue, commandes, taxes, comptes, code, Stripe (simulé), webhook, admin
-cd frontend && npm test                            # 36 tests : formats, panier, JWT, formulaires, code à 6 cases, pages
+docker compose exec backend pytest                 # 77 tests : catalogue, commandes, taxes, comptes, code, Stripe (simulé), webhook, admin, zones
+cd frontend && npm test                            # 50 tests : formats, panier, JWT, formulaires, code à 6 cases, pages, SEO
 ```
 
 ## Commandes utiles

@@ -12,7 +12,7 @@ class ProvinceAdmin(admin.ModelAdmin):
 class NeighborhoodInline(admin.TabularInline):
     model = Neighborhood
     extra = 0
-    fields = ["name", "population"]
+    fields = ["name", "slug", "population", "is_active"]
 
 
 @admin.register(City)

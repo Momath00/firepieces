@@ -28,3 +28,16 @@ describe("dictionnaires FR / EN", () => {
     expect(Object.keys(en.account.codeErrors).sort()).toEqual(Object.keys(fr.account.codeErrors).sort());
   });
 });
+
+describe("noms de lieux en français", () => {
+  it("contracte « à Le » et « à Les »", () => {
+    expect(fr.locations.hoodTitle("Le Plateau-Mont-Royal", "Montréal")).toBe("Pièces de systèmes d'extinction livrées au Plateau-Mont-Royal, Montréal");
+    expect(fr.locations.cityTitle("Les Cèdres")).toBe("Pièces de systèmes d'extinction de cuisine aux Cèdres");
+    expect(fr.locations.cityTitle("La Prairie")).toBe("Pièces de systèmes d'extinction de cuisine à La Prairie");
+    expect(fr.locations.cityTitle("Montréal")).toBe("Pièces de systèmes d'extinction de cuisine à Montréal");
+  });
+  it("formate les distances selon la langue", () => {
+    expect(fr.locations.km(2.3)).toBe("2,3 km");
+    expect(en.locations.km(3685).replace(/\s/g, " ")).toBe("3,685 km");
+  });
+});

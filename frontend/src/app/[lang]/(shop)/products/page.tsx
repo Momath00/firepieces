@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, PackageSearch } from "lucide-react";
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/locations";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -17,7 +18,9 @@ type Props = { params: Promise<{ lang: string }>; searchParams: Promise<Record<s
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  return isLocale(lang) ? { title: getDictionary(lang).catalog.title } : {};
+  return isLocale(lang)
+    ? { title: getDictionary(lang).catalog.title, alternates: alternatesFor({ fr: "/fr/products", en: "/en/products" }, lang) }
+    : {};
 }
 
 export default async function ProductsPage({ params, searchParams }: Props) {

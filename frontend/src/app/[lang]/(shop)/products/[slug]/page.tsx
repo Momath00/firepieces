@@ -1,5 +1,6 @@
 import { ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/locations";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/shop/AddToCart";
@@ -26,7 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLocale(lang)) return {};
   const p = await load(lang, slug);
-  return { title: p.name, description: p.short_description };
+  const image = p.images?.[0]?.image;
+  return {
+    title: p.name,
+    description: p.short_description,
+    alternates: alternatesFor({ fr: `/fr/products/${slug}`, en: `/en/products/${slug}` }, lang),
+    openGraph: { title: p.name, description: p.short_description, images: image ? [image] : undefined, locale: lang === "fr" ? "fr_CA" : "en_CA" },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {

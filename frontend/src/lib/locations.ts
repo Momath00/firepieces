@@ -9,11 +9,21 @@ export type ProvinceSummary = ProvinceInfo & { city_count: number; top_cities: C
 export type ProvinceDetail = ProvinceInfo & { cities: (CityBrief & { neighborhoods: number })[] };
 export type CityDetail = CityBrief & {
   latitude: number; longitude: number; province: ProvinceInfo; distance_km: number; origin: string;
-  neighborhoods: { name: string; population: number }[];
+  neighborhoods: { name: string; slug: string; population: number }[];
   nearby: (CityBrief & { distance_km: number; province: string; province_slug_fr: string; province_slug_en: string })[];
   rank_in_province: number; free_shipping_threshold: number;
 };
-export type LocationsSitemap = { provinces: { code: string; slug_fr: string; slug_en: string }[]; cities: [string, string, string, number][] };
+export type NeighborhoodDetail = {
+  name: string; slug: string; population: number; latitude: number; longitude: number;
+  city: CityBrief & { neighborhood_count: number }; province: ProvinceInfo;
+  distance_km: number; city_center_km: number; origin: string; free_shipping_threshold: number;
+  nearby: { name: string; slug: string; distance_km: number }[];
+};
+export type LocationsSitemap = {
+  provinces: { code: string; slug_fr: string; slug_en: string }[];
+  cities: [string, string, string, number][];
+  neighborhoods: [string, string, string, string][];
+};
 
 const DAY = 60 * 60 * 24;
 
@@ -22,14 +32,18 @@ export const locations = {
   province: (key: string) => api<ProvinceDetail>(`/locations/${encodeURIComponent(key)}/`, { revalidate: DAY }),
   city: (province: string, slug: string) =>
     api<CityDetail>(`/locations/${encodeURIComponent(province)}/${encodeURIComponent(slug)}/`, { revalidate: DAY }),
+  neighborhood: (province: string, city: string, slug: string) =>
+    api<NeighborhoodDetail>(
+      `/locations/${encodeURIComponent(province)}/${encodeURIComponent(city)}/${encodeURIComponent(slug)}/`, { revalidate: DAY },
+    ),
   sitemap: () => api<LocationsSitemap>("/locations/sitemap/", { revalidate: DAY }),
 };
 
 /** Segment d'URL localisé : /fr/livraison/… et /en/delivery/… */
 export const LOCATION_SEGMENT: Record<Locale, string> = { fr: "livraison", en: "delivery" };
 
-export function locationPath(lang: Locale, provinceSlug?: string, citySlug?: string) {
-  return ["", lang, LOCATION_SEGMENT[lang], provinceSlug, citySlug].filter((s) => s !== undefined).join("/");
+export function locationPath(lang: Locale, provinceSlug?: string, citySlug?: string, neighborhoodSlug?: string) {
+  return ["", lang, LOCATION_SEGMENT[lang], provinceSlug, citySlug, neighborhoodSlug].filter((s) => s !== undefined).join("/");
 }
 
 export const provinceName = (p: ProvinceInfo, lang: Locale) => (lang === "fr" ? p.name_fr : p.name_en);

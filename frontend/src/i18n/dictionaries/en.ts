@@ -299,7 +299,7 @@ const en: Dictionary = {
     neighborhoodsTitle: (city: string) => `Neighbourhoods served in ${city}`,
     neighborhoodsText: (city: string, n: number) => `We deliver to all ${n} neighbourhoods and districts of ${city}, including:`,
     nearbyTitle: "Nearby cities served",
-    km: (n: number) => `${n} km`,
+    km: (n: number) => `${n.toLocaleString("en-CA")} km`,
     faqTitle: "Frequently asked questions",
     faq: {
       q1: (city: string) => `Do you deliver fire suppression parts to ${city}?`,
@@ -314,6 +314,21 @@ const en: Dictionary = {
     ctaTitle: "Ready to order?",
     ctaText: "Create an account, pay by credit card and track your parcel online.",
     ctaButton: "Browse the catalogue",
+    smallCommunity: "Small community",
+    hoodTitle: (hood: string, city: string) => `Fire suppression parts delivered to ${hood}, ${city}`,
+    hoodMetaTitle: (hood: string, city: string) => `Kitchen fire suppression parts — ${hood}, ${city}`,
+    hoodMetaDescription: (hood: string, city: string, min: number, max: number) =>
+      `Kidde, Ansul and Amerex filters, nozzles, fusible links and cartridges delivered to ${hood} in ${city} in ${min} to ${max} business days.`,
+    hoodIntro: (hood: string, city: string, where: string, km: number) =>
+      `Restaurants, cafeterias, hotels and commercial kitchens in ${hood} (${km} km from downtown ${city}): order your fire suppression parts online and get them delivered ${where} with tracking.`,
+    hoodOfCity: (city: string) => `Neighbourhood of ${city}`,
+    allHoodsOf: (city: string, n: number) => `See all ${n} neighbourhoods of ${city}`,
+    nearbyHoods: (city: string) => `Nearby neighbourhoods in ${city}`,
+    fromCityCenter: (city: string) => `From downtown ${city}`,
+    hoodFaq: {
+      q1: (hood: string) => `Do you deliver to ${hood}?`,
+      a1: (hood: string, city: string) => `Yes, we deliver everywhere in ${city}, including ${hood}, by courier with tracking.`,
+    },
     breadcrumbHome: "Home",
   },
   footer: {
@@ -323,6 +338,7 @@ const en: Dictionary = {
     shippingPolicy: "Shipping",
     returns: "Returns",
     contact: "Contact",
+    geoData: "Geographic data:",
     rights: "All rights reserved.",
   },
   status: {

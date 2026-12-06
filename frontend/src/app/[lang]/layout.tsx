@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: { default: t.meta.title, template: `%s · FirePieces` },
     description: t.meta.description,
-    alternates: { languages: { fr: "/fr", en: "/en" } },
+    metadataBase: new URL(SITE_URL),
   };
 }
 
