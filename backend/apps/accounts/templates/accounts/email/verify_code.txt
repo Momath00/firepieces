@@ -1,0 +1,17 @@
+{% if lang == "fr" %}Bonjour {{ name }},
+
+Voici votre code de vérification FirePieces :
+
+    {{ code }}
+
+Il est valable {{ minutes }} minutes. Si vous n'avez pas créé de compte, ignorez ce courriel.
+
+— L'équipe FirePieces{% else %}Hi {{ name }},
+
+Here is your FirePieces verification code:
+
+    {{ code }}
+
+It is valid for {{ minutes }} minutes. If you didn't create an account, you can ignore this email.
+
+— The FirePieces team{% endif %}
