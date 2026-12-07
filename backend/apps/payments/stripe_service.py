@@ -3,6 +3,8 @@
 Toute la logique d'appel à Stripe est ici, pour être facile à simuler dans les tests.
 """
 import logging
+import uuid
+from datetime import timedelta
 from decimal import Decimal
 
 import stripe
@@ -47,13 +49,37 @@ def create_intent(order) -> "stripe.PaymentIntent":
             "allowed_payment_method_types": ["card"],  # carte de crédit uniquement (API 2026-11+)
             "receipt_email": order.email,
             "description": f"Commande {order.number}",
-            "metadata": {"order_number": order.number, "order_id": str(order.pk), "user_id": str(order.user_id or "")},
+            "metadata": {
+                "order_number": order.number,
+                "order_id": str(order.pk),
+                "user_id": str(order.user_id or ""),
+                # Empreinte unique de la commande : un paiement d'une autre base (autre environnement,
+                # base réinitialisée avec les mêmes numéros) ne peut jamais valider celle-ci.
+                "order_ref": order_ref(order),
+            },
         },
-        options={"idempotency_key": f"order-{order.number}-intent"},
+        # Clé unique par tentative : jamais réutilisée, même si le numéro de commande se répète
+        # (les nouvelles tentatives réseau sont dédoublonnées par stripe-python lui-même).
+        options={"idempotency_key": f"order-{order.number}-{uuid.uuid4().hex}"},
     )
     order.payment_intent_id = intent.id
     order.save(update_fields=["payment_intent_id", "updated_at"])
     return intent
+
+
+def order_ref(order) -> str:
+    return str(order.payment_ref)
+
+
+def intent_belongs_to(order, intent) -> bool:
+    """Le PaymentIntent a bien été créé pour CETTE commande (et pas une homonyme)."""
+    if order.payment_intent_id and intent.id != order.payment_intent_id:
+        return False
+    try:
+        ref = intent.metadata["order_ref"]
+    except (KeyError, TypeError, AttributeError):
+        ref = None  # paiements créés avant l'ajout de l'empreinte
+    return ref is None or ref == order_ref(order)
 
 
 def retrieve_intent(intent_id: str):
@@ -65,6 +91,30 @@ def cancel_intent(intent_id: str) -> None:
         client().v1.payment_intents.cancel(intent_id)
     except Exception:  # déjà annulé / payé : sans conséquence
         logger.info("Annulation du PaymentIntent %s ignorée", intent_id)
+
+
+def too_many_failures(user) -> bool:
+    """Anti « card testing » : trop de cartes refusées sur 24 h pour ce client."""
+    from django.db.models import Sum
+
+    from apps.orders.models import Order
+
+    since = timezone.now() - timedelta(hours=24)
+    total = Order.objects.filter(user=user, updated_at__gte=since).aggregate(n=Sum("payment_failures"))["n"] or 0
+    return total >= settings.PAYMENT_MAX_FAILURES_PER_DAY
+
+
+def record_failure(order, message: str) -> None:
+    """Note un refus de carte ; au-delà de la limite, la commande est annulée (stock libéré)."""
+    from django.db.models import F
+
+    from apps.orders.models import Order
+
+    Order.objects.filter(pk=order.pk).update(payment_error=message[:255], payment_failures=F("payment_failures") + 1)
+    order.refresh_from_db()
+    if order.payment_failures >= settings.PAYMENT_MAX_FAILURES_PER_ORDER and not order.paid_at:
+        logger.warning("Commande %s : %s refus de carte, annulée", order.number, order.payment_failures)
+        release_unpaid(order)
 
 
 def release_unpaid(order) -> bool:
@@ -125,6 +175,7 @@ def sync_order_from_intent(order, intent) -> bool:
         intent.amount != to_cents(order.total)
         or intent.currency != settings.SHOP["CURRENCY"].lower()
         or order_number_of(intent) != order.number
+        or not intent_belongs_to(order, intent)
     ):
         logger.error("PaymentIntent %s ne correspond pas à la commande %s", intent.id, order.number)
         return False

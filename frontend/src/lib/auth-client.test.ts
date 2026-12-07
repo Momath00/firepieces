@@ -44,4 +44,28 @@ describe("createAuthClient", () => {
     expect(auth.access).toBeNull();
     expect(onLogout).toHaveBeenCalled();
   });
+
+  it("garde le nouveau jeton de rafraîchissement (rotation) et ne rafraîchit qu'une fois en parallèle", async () => {
+    const { auth, authFetch } = createAuthClient("customer");
+    auth.set("expired", "old-refresh");
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      const u = String(url);
+      if (u.endsWith("/token/refresh/")) return jsonResponse({ access: "fresh", refresh: "new-refresh" });
+      const h = (init!.headers ?? {}) as Record<string, string>;
+      return h.Authorization === "Bearer fresh" ? jsonResponse({ ok: 1 }) : jsonResponse({}, 401);
+    });
+    await Promise.all([authFetch("/a/"), authFetch("/b/"), authFetch("/c/")]);
+    expect(fetch.mock.calls.filter(([u]) => String(u).endsWith("/token/refresh/"))).toHaveLength(1);
+    expect(localStorage.getItem("customer_refresh")).toBe("new-refresh");
+  });
+
+  it("révoque le jeton côté serveur à la déconnexion", () => {
+    const { auth } = createAuthClient("customer");
+    auth.set("acc", "ref-to-revoke");
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 205 }));
+    auth.logout();
+    expect(auth.access).toBeNull();
+    expect(String(fetch.mock.calls[0][0])).toMatch(/\/api\/auth\/logout\/$/);
+    expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toEqual({ refresh: "ref-to-revoke" });
+  });
 });

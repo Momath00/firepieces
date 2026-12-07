@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import include, path, re_path
 from django.views.static import serve
 
@@ -8,7 +9,8 @@ admin.site.site_header = "Administration — Boutique pièces"
 admin.site.site_title = "Boutique pièces"
 
 urlpatterns = [
-    path("django-admin/", admin.site.urls),
+    path(settings.DJANGO_ADMIN_URL, admin.site.urls),
+    path("api/health/", lambda request: JsonResponse({"status": "ok"})),
     path("api/", include("apps.payments.urls")),
     path("api/", include("apps.locations.urls")),
     path("api/auth/", include("apps.accounts.urls")),

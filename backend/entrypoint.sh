@@ -18,6 +18,7 @@ PY
 fi
 
 python manage.py migrate --noinput
+python manage.py createcachetable  # compteurs anti force brute partagés entre workers
 python manage.py import_locations --if-empty  # villes et quartiers du Canada (pages locales SEO)
 python manage.py collectstatic --noinput >/dev/null
 

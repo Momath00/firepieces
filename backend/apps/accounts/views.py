@@ -2,10 +2,16 @@ import logging
 
 from django.conf import settings
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from config.throttling import (
+    IPThrottle, LoginAccountThrottle, LoginBurstThrottle, LoginIPThrottle, RefreshThrottle, UserThrottle,
+)
 
 from apps.orders.models import Order
 from apps.orders.serializers import OrderSerializer
@@ -17,12 +23,44 @@ from .serializers import AccountSerializer, PasswordChangeSerializer, RegisterSe
 logger = logging.getLogger(__name__)
 
 
-class RegisterThrottle(AnonRateThrottle):
+class RegisterThrottle(IPThrottle):
+    scope = "register"
     rate = "10/hour"
 
 
-class VerifyThrottle(UserRateThrottle):
+class VerifyThrottle(UserThrottle):
+    scope = "verify"
     rate = "30/hour"
+
+
+class LoginView(TokenObtainPairView):
+    """Connexion (JWT) limitée par IP et par compte visé : protège contre la force brute."""
+
+    throttle_classes = [LoginBurstThrottle, LoginIPThrottle, LoginAccountThrottle]
+
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        if response.status_code == 401:
+            logger.warning("Échec de connexion pour %r", str(request.data.get("username", ""))[:254])
+        return response
+
+
+class RefreshView(TokenRefreshView):
+    throttle_classes = [RefreshThrottle]
+
+
+class LogoutView(APIView):
+    """Déconnexion : le jeton de rafraîchissement est révoqué (inutilisable même s'il a été volé)."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [RefreshThrottle]
+
+    def post(self, request):
+        try:
+            RefreshToken(str(request.data.get("refresh", ""))).blacklist()
+        except TokenError:
+            pass  # déjà expiré ou révoqué : la déconnexion réussit quand même
+        return Response(status=status.HTTP_205_RESET_CONTENT)
 
 
 class RegisterView(APIView):

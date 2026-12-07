@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiError } from "@/lib/api";
 import { AlertCircle, ArrowRight, Loader2, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,8 +33,8 @@ function Login() {
       await customerAuth.login(String(f.get("email")).trim().toLowerCase(), String(f.get("password")));
       await load();
       router.replace(next);
-    } catch {
-      setError(a.invalid);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429 ? a.tooManyAttempts : a.invalid);
       setLoading(false);
     }
   };

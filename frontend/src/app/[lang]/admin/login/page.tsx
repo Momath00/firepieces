@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiError } from "@/lib/api";
 import { AlertCircle, ArrowRight, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -29,8 +30,8 @@ export default function LoginPage() {
         return;
       }
       router.replace(`/${lang}/admin`);
-    } catch {
-      setError(t.admin.login.invalid);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429 ? t.admin.login.tooManyAttempts : t.admin.login.invalid);
       setLoading(false);
     }
   };

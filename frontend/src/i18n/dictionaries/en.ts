@@ -157,6 +157,7 @@ const en: Dictionary = {
     pay: (amount: string) => `Pay ${amount}`,
     paying: "Processing payment…",
     payingHint: "Please don't close or refresh this page.",
+    tooManyFailures: "Too many declined payments. For your security, try again in 24 hours or call us at 1-800-555-0199.",
     confirming: "Confirming payment…",
     paymentFailed: "Your payment was declined. Check your card or try another one.",
     paymentNotConfigured: "Online payment is not configured yet. Contact us to complete your order.",
@@ -227,6 +228,7 @@ const en: Dictionary = {
     noAccount: "Don't have an account?",
     haveAccount: "Already have an account?",
     invalid: "Incorrect email or password.",
+    tooManyAttempts: "Too many sign-in attempts. For your security, try again in a few minutes.",
     emailTaken: "An account already exists with this email. Please sign in.",
     wrongPassword: "Your current password is incorrect.",
     benefits: ["Order history and tracking", "Saved shipping address", "Faster checkout"],
@@ -359,6 +361,7 @@ const en: Dictionary = {
       password: "Password",
       submit: "Sign in",
       invalid: "Invalid credentials.",
+      tooManyAttempts: "Too many attempts. Try again in a few minutes.",
       notStaff: "This account does not have admin access.",
     },
     nav: {

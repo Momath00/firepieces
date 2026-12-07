@@ -159,6 +159,7 @@ const fr = {
     pay: (amount: string) => `Payer ${amount}`,
     paying: "Paiement en cours…",
     payingHint: "Ne fermez pas et n'actualisez pas cette page.",
+    tooManyFailures: "Trop de paiements refusés. Par sécurité, réessayez dans 24 h ou contactez-nous au 1-800-555-0199.",
     confirming: "Confirmation du paiement…",
     paymentFailed: "Le paiement a été refusé. Vérifiez votre carte ou essayez-en une autre.",
     paymentNotConfigured: "Le paiement en ligne n'est pas encore configuré. Contactez-nous pour finaliser votre commande.",
@@ -229,6 +230,7 @@ const fr = {
     noAccount: "Pas encore de compte ?",
     haveAccount: "Déjà un compte ?",
     invalid: "Courriel ou mot de passe incorrect.",
+    tooManyAttempts: "Trop de tentatives de connexion. Par sécurité, réessayez dans quelques minutes.",
     emailTaken: "Un compte existe déjà avec ce courriel. Connectez-vous.",
     wrongPassword: "Le mot de passe actuel est incorrect.",
     benefits: ["Historique et suivi de vos commandes", "Adresse de livraison enregistrée", "Commande plus rapide"],
@@ -361,6 +363,7 @@ const fr = {
       password: "Mot de passe",
       submit: "Se connecter",
       invalid: "Identifiants invalides.",
+      tooManyAttempts: "Trop de tentatives. Réessayez dans quelques minutes.",
       notStaff: "Ce compte n'a pas accès à l'administration.",
     },
     nav: {

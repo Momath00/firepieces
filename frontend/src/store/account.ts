@@ -28,7 +28,7 @@ export const useAccount = create<AccountState>((set, get) => ({
   },
   setUser: (user) => set({ user, status: "authenticated" }),
   logout: () => {
-    customerAuth.clear();
+    customerAuth.logout();
     set({ user: null, status: "guest" });
   },
 }));

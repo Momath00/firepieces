@@ -52,6 +52,9 @@ class Order(models.Model):
     card_brand = models.CharField("carte", max_length=20, blank=True)
     card_last4 = models.CharField("4 derniers chiffres", max_length=4, blank=True)
     payment_error = models.CharField("dernière erreur de paiement", max_length=255, blank=True)
+    payment_failures = models.PositiveSmallIntegerField("paiements refusés", default=0)
+    # Identifiant aléatoire envoyé à Stripe : lie un paiement à cette commande précise
+    payment_ref = models.UUIDField("référence de paiement", default=uuid.uuid4, editable=False, unique=True)
     refunded_at = models.DateTimeField("remboursée le", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,4 +1,5 @@
 """API du tableau de bord d'administration (réservée au personnel : is_staff)."""
+import uuid
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
@@ -46,6 +47,9 @@ def validate_image_file(f) -> str | None:
         f.seek(0)
     if fmt not in ALLOWED_IMAGE_FORMATS:
         return f"« {f.name} » : format {fmt} non accepté (JPEG, PNG, WebP, GIF, AVIF)."
+    # Nom aléatoire et extension imposée par le contenu : un fichier « x.html » ne sera jamais
+    # servi comme page web (protection XSS).
+    f.name = f"{uuid.uuid4().hex}.{'jpg' if fmt == 'JPEG' else fmt.lower()}"
     return None
 
 

@@ -7,10 +7,10 @@ from django.db import transaction
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.verification import is_verified
+from config.throttling import UserThrottle
 from apps.catalog.models import Product
 
 from apps.payments import stripe_service as svc
@@ -23,7 +23,8 @@ logger = logging.getLogger(__name__)
 from .services import compute_totals
 
 
-class CheckoutThrottle(UserRateThrottle):
+class CheckoutThrottle(UserThrottle):
+    scope = "checkout"
     rate = "30/hour"
 
 
@@ -37,6 +38,8 @@ class CheckoutView(APIView):
     throttle_classes = [CheckoutThrottle]
 
     def post(self, request):
+        if svc.too_many_failures(request.user):
+            return Response({"detail": "too_many_failed_payments"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         if not is_verified(request.user):
             return Response({"detail": "email_not_verified"}, status=status.HTTP_403_FORBIDDEN)
         if not svc.is_configured():

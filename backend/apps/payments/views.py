@@ -42,6 +42,8 @@ class PayOrderView(APIView):
         if not is_verified(request.user):
             return Response({"detail": "email_not_verified"}, status=status.HTTP_403_FORBIDDEN)
         order = get_object_or_404(Order, number=number, user=request.user)
+        if svc.too_many_failures(request.user):
+            return Response({"detail": "too_many_failed_payments"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         if order.paid_at:
             return Response({"detail": "already_paid"}, status=status.HTTP_409_CONFLICT)
         if order.status != Order.Status.PENDING:
@@ -99,7 +101,7 @@ def stripe_webhook(request):
             svc.sync_order_from_intent(order, intent)
     elif event.type == "payment_intent.payment_failed":
         error = getattr(intent, "last_payment_error", None)
-        Order.objects.filter(payment_intent_id=intent.id).update(
-            payment_error=(getattr(error, "message", "") or "")[:255]
-        )
+        order = Order.objects.filter(payment_intent_id=intent.id).first()
+        if order:
+            svc.record_failure(order, getattr(error, "message", "") or "")
     return HttpResponse(status=200)

@@ -84,7 +84,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <button
             onClick={() => {
-              auth.clear();
+              auth.logout();
               router.replace(`${base}/login`);
             }}
             className="rounded-lg p-2 hover:bg-white/10 hover:text-white"

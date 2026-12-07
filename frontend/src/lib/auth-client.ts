@@ -11,6 +11,9 @@ export function createAuthClient(prefix: string) {
   const REFRESH = `${prefix}_refresh`;
   const LOGOUT_EVENT = `${prefix}:logout`;
   const LOGIN_EVENT = `${prefix}:login`;
+  // Un seul rafraîchissement à la fois : le serveur fait tourner (et révoque) le jeton à chaque
+  // rafraîchissement, deux requêtes parallèles avec l'ancien jeton déconnecteraient l'utilisateur.
+  let refreshing: Promise<boolean> | null = null;
 
   const auth = {
     LOGOUT_EVENT,
@@ -38,17 +41,37 @@ export function createAuthClient(prefix: string) {
       const data = await res.json();
       auth.set(data.access, data.refresh);
     },
-    async refresh(): Promise<boolean> {
+    /** Déconnexion volontaire : le jeton de rafraîchissement est révoqué côté serveur. */
+    logout() {
       const refresh = localStorage.getItem(REFRESH);
-      if (!refresh) return false;
-      const res = await fetch(`${PUBLIC_API_URL}/api/auth/token/refresh/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh }),
+      auth.clear();
+      if (refresh) {
+        fetch(`${PUBLIC_API_URL}/api/auth/logout/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    },
+    refresh(): Promise<boolean> {
+      refreshing ??= (async () => {
+        const refresh = localStorage.getItem(REFRESH);
+        if (!refresh) return false;
+        const res = await fetch(`${PUBLIC_API_URL}/api/auth/token/refresh/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh }),
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        localStorage.setItem(ACCESS, data.access);
+        if (data.refresh) localStorage.setItem(REFRESH, data.refresh); // jeton renouvelé (rotation)
+        return true;
+      })().finally(() => {
+        refreshing = null;
       });
-      if (!res.ok) return false;
-      localStorage.setItem(ACCESS, (await res.json()).access);
-      return true;
+      return refreshing;
     },
   };
 

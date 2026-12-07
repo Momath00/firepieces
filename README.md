@@ -137,10 +137,26 @@ structurées schema.org (`Store`, `BreadcrumbList`, `FAQPage`). Pages générée
   Mise à jour : `python manage.py build_locations_data` (télécharge GeoNames) puis
   `python manage.py import_locations`.
 
+## Sécurité
+- **Paiement** : carte uniquement ; montants recalculés côté serveur ; webhook Stripe signé ; chaque paiement
+  est lié à sa commande par une référence unique (`payment_ref`) ; une commande n'est jamais annulée sans
+  vérifier chez Stripe qu'elle n'a pas été payée ; remboursement automatique d'une commande payée annulée.
+- **Anti « card testing »** : commande annulée après 5 cartes refusées, client bloqué 24 h après 10 refus.
+- **Connexion** : limites par IP (5/min, 20/h) et par compte (10/h) ; jetons d'accès de 30 min ;
+  jetons de rafraîchissement renouvelés à chaque usage et révoqués à la déconnexion.
+- **Compte** : courriel vérifié par code avant toute commande ; mots de passe validés par Django.
+- **En-têtes HTTP** : CSP (scripts et cadres limités au site et à Stripe), HSTS, anti-iframe, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy` ; HTTPS forcé en production.
+- **Photos** : contenu vérifié (vraie image, 10 Mo max), renommées aléatoirement à l'envoi.
+- **Production** : refus de démarrer sans clé secrète forte ; API sans interface navigable ;
+  admin Django sur un chemin secret (`DJANGO_ADMIN_URL`).
+- **Dans Stripe** (tableau de bord → Radar → Règles) : garder actives « Bloquer si le CVC échoue » et
+  « Bloquer si le code postal échoue ».
+
 ## Tests
 ```bash
-docker compose exec backend pytest                 # 77 tests : catalogue, commandes, taxes, comptes, code, Stripe (simulé), webhook, admin, zones
-cd frontend && npm test                            # 50 tests : formats, panier, JWT, formulaires, code à 6 cases, pages, SEO
+docker compose exec backend pytest                 # 95 tests : catalogue, commandes, taxes, comptes, code, Stripe (simulé), webhook, admin, zones, sécurité
+cd frontend && npm test                            # 52 tests : formats, panier, JWT, formulaires, code à 6 cases, pages, SEO
 ```
 
 ## Commandes utiles
