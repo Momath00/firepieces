@@ -1,7 +1,7 @@
 import { city } from "@/components/locations/routes";
 
-// Page locale SEO (en) — générée à la demande puis mise en cache 24 h
-export const revalidate = 86400;
+// Page locale SEO (en) — rendue à la demande (réponses API mises en cache côté serveur)
+export const dynamic = "force-dynamic";
 const route = city("en");
 export const generateMetadata = route.generateMetadata;
 export default route.Page;

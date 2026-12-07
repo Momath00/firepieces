@@ -7,3 +7,4 @@ psycopg[binary]>=3.3,<4
 Pillow>=13,<14
 gunicorn>=27,<28
 stripe>=17,<18
+whitenoise>=6.12,<7

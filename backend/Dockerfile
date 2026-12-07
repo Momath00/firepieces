@@ -16,4 +16,5 @@ COPY . .
 
 EXPOSE 8000
 ENTRYPOINT ["sh", "/app/entrypoint.sh"]
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# DJANGO_DEBUG=0 → gunicorn sur $PORT (Railway, production) ; sinon serveur de développement
+CMD ["sh", "-c", "if [ \"$DJANGO_DEBUG\" = \"0\" ]; then exec gunicorn config.wsgi:application --bind [::]:${PORT:-8000} --workers ${WEB_CONCURRENCY:-3} --timeout 60 --access-logfile -; else exec python manage.py runserver 0.0.0.0:8000; fi"]
