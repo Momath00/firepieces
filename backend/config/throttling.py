@@ -3,6 +3,7 @@
 Les compteurs sont dans le cache « shared » (base de données en production) : ils sont
 communs à tous les processus gunicorn, sinon chaque worker aurait son propre compteur.
 """
+from django.conf import settings
 from django.core.cache import caches
 from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
@@ -11,6 +12,16 @@ class SharedCacheMixin:
     @property
     def cache(self):
         return caches["shared"]
+
+    def get_ident(self, request):
+        """IP réelle du client. Derrière un proxy qui écrase lui-même l'en-tête (Railway : X-Real-IP),
+        on lit cet en-tête ; sinon, règle standard de DRF (REMOTE_ADDR / X-Forwarded-For + NUM_PROXIES)."""
+        header = settings.CLIENT_IP_HEADER
+        if header:
+            ip = request.META.get(header, "").split(",")[0].strip()
+            if ip:
+                return ip
+        return super().get_ident(request)
 
 
 class IPThrottle(SharedCacheMixin, AnonRateThrottle):

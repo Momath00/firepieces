@@ -138,6 +138,12 @@ if not DEBUG:
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 500
 
+# En-tête HTTP contenant l'IP du client, posé (et écrasé) par le proxy de l'hébergeur.
+# Railway : CLIENT_IP_HEADER=X-Real-IP. Vide = REMOTE_ADDR / X-Forwarded-For (NUM_PROXIES).
+CLIENT_IP_HEADER = (
+    "HTTP_" + os.environ["CLIENT_IP_HEADER"].upper().replace("-", "_") if os.environ.get("CLIENT_IP_HEADER") else ""
+)
+
 # Admin Django : chemin configurable (le mettre à une valeur difficile à deviner en production)
 DJANGO_ADMIN_URL = os.environ.get("DJANGO_ADMIN_URL", "django-admin/").strip("/") + "/"
 

@@ -160,3 +160,18 @@ class TestPaymentBinding:
         keys = [c.kwargs["options"]["idempotency_key"] for c in stripe_mock.v1.payment_intents.create.call_args_list]
         assert len(keys) == 2 and len(set(keys)) == 2
         assert stripe_mock.v1.payment_intents.create.call_args.kwargs["params"]["metadata"]["order_ref"] == str(order.payment_ref)
+
+
+def test_client_ip_header_is_used_when_configured(settings, make_user):
+    """Derrière Railway, chaque requête arrive par un proxy différent : seule l'IP client compte."""
+    settings.CLIENT_IP_HEADER = "HTTP_X_REAL_IP"
+    make_user()
+    client = APIClient()
+
+    def attempt(proxy, real_ip):
+        return client.post("/api/auth/token/", {"username": "client@exemple.ca", "password": "mauvais"},
+                           format="json", REMOTE_ADDR=proxy, HTTP_X_REAL_IP=real_ip).status_code
+
+    codes = [attempt(f"10.0.0.{i}", "203.0.113.50") for i in range(6)]
+    assert codes[:5] == [401] * 5 and codes[5] == 429
+    assert attempt("10.0.0.99", "198.51.100.1") == 401  # un autre client n'est pas bloqué par IP
