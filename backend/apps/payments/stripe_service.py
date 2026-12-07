@@ -77,6 +77,15 @@ def refund(order) -> None:
         raise PaymentError(str(e)) from e
 
 
+def order_number_of(intent) -> str | None:
+    """N° de commande stocké dans les métadonnées du PaymentIntent.
+    Les objets de stripe-python ne sont pas des dict : pas de .get(), on lit par clé."""
+    try:
+        return intent.metadata["order_number"]
+    except (KeyError, TypeError, AttributeError):
+        return None
+
+
 @transaction.atomic
 def sync_order_from_intent(order, intent) -> bool:
     """Marque la commande payée si le PaymentIntent a réussi et correspond exactement
@@ -91,7 +100,7 @@ def sync_order_from_intent(order, intent) -> bool:
     if (
         intent.amount != to_cents(order.total)
         or intent.currency != settings.SHOP["CURRENCY"].lower()
-        or (intent.metadata or {}).get("order_number") != order.number
+        or order_number_of(intent) != order.number
     ):
         logger.error("PaymentIntent %s ne correspond pas à la commande %s", intent.id, order.number)
         return False

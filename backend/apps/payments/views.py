@@ -89,7 +89,7 @@ def stripe_webhook(request):
 
     intent = event.data.object
     if event.type == "payment_intent.succeeded":
-        number = (intent.metadata or {}).get("order_number")
+        number = svc.order_number_of(intent)
         order = Order.objects.filter(number=number, payment_intent_id=intent.id).first()
         if order:
             try:  # recharge l'intent avec la carte utilisée (marque, 4 derniers chiffres)

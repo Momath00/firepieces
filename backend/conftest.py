@@ -92,12 +92,20 @@ def admin_api(db):
     return client
 
 
+def stripe_obj(values: dict):
+    """Vrai objet stripe-python (pas un dict, comme en production)."""
+    import stripe
+
+    return stripe.StripeObject.construct_from(values, "sk_test_fake")
+
+
 def fake_intent(**kw):
     data = dict(
         id="pi_test_123", status="requires_payment_method", amount=0, currency="cad",
         client_secret="pi_test_123_secret_abc", metadata={}, latest_charge=None, last_payment_error=None,
     )
     data.update(kw)
+    data["metadata"] = stripe_obj(data["metadata"])
     return SimpleNamespace(**data)
 
 

@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.orders.models import Order
 from apps.payments import stripe_service as svc
+from conftest import stripe_obj
 
 pytestmark = pytest.mark.django_db
 
@@ -44,7 +45,7 @@ class TestSync:
     @pytest.mark.parametrize("field,value", [("amount", 1), ("currency", "usd"), ("metadata", {"order_number": "CMD-999999"})])
     def test_rejects_mismatched_intent(self, pending, stripe_mock, field, value):
         intent = stripe_mock.succeed(pending.payment_intent_id)
-        setattr(intent, field, value)
+        setattr(intent, field, stripe_obj(value) if field == "metadata" else value)
         assert svc.sync_order_from_intent(pending, intent) is False
         pending.refresh_from_db()
         assert pending.paid_at is None
@@ -111,7 +112,7 @@ class TestWebhook:
         assert pending.payment_error == "Your card was declined." and pending.paid_at is None
 
     def test_unknown_intent_is_ignored(self, api, stripe_mock):
-        intent = SimpleNamespace(id="pi_inconnu", metadata={"order_number": "CMD-1"}, status="succeeded")
+        intent = SimpleNamespace(id="pi_inconnu", metadata=stripe_obj({"order_number": "CMD-1"}), status="succeeded")
         assert self.post(api, self.event("payment_intent.succeeded", intent)).status_code == 200
 
 
@@ -152,3 +153,12 @@ class TestAdminRefund:
         assert r.status_code == 502
         pending.refresh_from_db()
         assert pending.status == Order.Status.PAID and pending.refunded_at is None
+
+
+class TestOrderNumberOf:
+    def test_reads_stripe_object_metadata(self):
+        assert svc.order_number_of(SimpleNamespace(metadata=stripe_obj({"order_number": "CMD-000001"}))) == "CMD-000001"
+
+    def test_missing_metadata(self):
+        assert svc.order_number_of(SimpleNamespace(metadata=stripe_obj({}))) is None
+        assert svc.order_number_of(SimpleNamespace(metadata=None)) is None
