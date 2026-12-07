@@ -2,7 +2,7 @@
 
 import { CardCvcElement, CardExpiryElement, CardNumberElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe, type Stripe, type StripeCardNumberElementOptions } from "@stripe/stripe-js";
-import { AlertCircle, CreditCard, Lock, ShieldCheck, UserRound } from "lucide-react";
+import { AlertCircle, CreditCard, Loader2, Lock, ShieldCheck, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { TextField } from "@/components/ui/FormField";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -102,10 +102,34 @@ function CardForm({ session, onPaid }: { session: PaymentSession; onPaid: () => 
           <div className={box}><CardCvcElement options={{ style: STYLE }} /></div>
         </div>
       </div>
-      <button className="btn-primary h-12 w-full text-base" disabled={!stripe || paying}>
-        <Lock className="size-4" /> {paying ? c.paying : c.pay(formatPrice(order.total, lang))}
+      <button className="btn-primary h-12 w-full text-base" disabled={!stripe || paying} aria-busy={paying}>
+        {paying ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
+        {paying ? c.paying : c.pay(formatPrice(order.total, lang))}
       </button>
+      {paying && <PayingOverlay title={c.paying} hint={c.payingHint} amount={formatPrice(order.total, lang)} />}
       <p className="flex items-center justify-center gap-1.5 text-xs text-zinc-500"><ShieldCheck className="size-4 text-emerald-600" /> {c.securedBy}</p>
     </form>
+  );
+}
+
+/** Écran bloquant pendant la confirmation Stripe : évite les doubles clics et les départs de page. */
+function PayingOverlay({ title, hint, amount }: { title: string; hint: string; amount: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="assertive"
+      className="fixed inset-0 z-50 grid place-items-center bg-white/75 px-6 backdrop-blur-sm"
+    >
+      <div className="flex w-full max-w-xs flex-col items-center rounded-3xl border border-zinc-200 bg-white px-8 py-10 text-center shadow-2xl shadow-zinc-900/10">
+        <div className="relative grid size-16 place-items-center">
+          <span className="absolute inset-0 rounded-full border-4 border-brand-100" />
+          <span className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-brand-600" />
+          <Lock className="size-5 text-brand-600" />
+        </div>
+        <p className="mt-6 font-display text-lg font-semibold text-zinc-900">{title}</p>
+        <p className="mt-1 text-2xl font-bold tabular-nums text-zinc-900">{amount}</p>
+        <p className="mt-3 text-sm text-zinc-500">{hint}</p>
+      </div>
+    </div>
   );
 }

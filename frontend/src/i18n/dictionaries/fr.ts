@@ -158,6 +158,7 @@ const fr = {
     cardsAccepted: "Visa, Mastercard, American Express",
     pay: (amount: string) => `Payer ${amount}`,
     paying: "Paiement en cours…",
+    payingHint: "Ne fermez pas et n'actualisez pas cette page.",
     confirming: "Confirmation du paiement…",
     paymentFailed: "Le paiement a été refusé. Vérifiez votre carte ou essayez-en une autre.",
     paymentNotConfigured: "Le paiement en ligne n'est pas encore configuré. Contactez-nous pour finaliser votre commande.",

@@ -156,6 +156,7 @@ const en: Dictionary = {
     cardsAccepted: "Visa, Mastercard, American Express",
     pay: (amount: string) => `Pay ${amount}`,
     paying: "Processing payment…",
+    payingHint: "Please don't close or refresh this page.",
     confirming: "Confirming payment…",
     paymentFailed: "Your payment was declined. Check your card or try another one.",
     paymentNotConfigured: "Online payment is not configured yet. Contact us to complete your order.",
