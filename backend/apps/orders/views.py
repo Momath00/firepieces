@@ -46,8 +46,7 @@ class CheckoutView(APIView):
 
         # Une seule commande non payée à la fois : les tentatives abandonnées sont annulées (stock libéré)
         for previous in Order.objects.filter(user=request.user, status=Order.Status.PENDING, paid_at__isnull=True).exclude(payment_intent_id=""):
-            svc.cancel_intent(previous.payment_intent_id)
-            previous.set_status(Order.Status.CANCELLED)
+            svc.release_unpaid(previous)
 
         try:
             with transaction.atomic():

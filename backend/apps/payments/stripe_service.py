@@ -67,6 +67,30 @@ def cancel_intent(intent_id: str) -> None:
         logger.info("Annulation du PaymentIntent %s ignorée", intent_id)
 
 
+def release_unpaid(order) -> bool:
+    """Annule une commande non payée (stock remis, PaymentIntent annulé) — seulement après avoir
+    vérifié chez Stripe qu'elle n'a pas été payée entre-temps. Renvoie True si elle a été annulée."""
+    from apps.orders.models import Order
+
+    try:
+        intent = retrieve_intent(order.payment_intent_id)
+        if sync_order_from_intent(order, intent):
+            return False  # payée sans que le webhook soit encore passé : on la garde
+        if intent.status in ("succeeded", "processing"):
+            return False  # paiement en cours ou à vérifier : surtout ne pas annuler
+        client().v1.payment_intents.cancel(order.payment_intent_id)
+    except stripe.StripeError:
+        try:  # l'annulation a pu échouer parce que le client vient de payer
+            if sync_order_from_intent(order, retrieve_intent(order.payment_intent_id)):
+                return False
+        except stripe.StripeError:
+            pass
+        logger.warning("Commande %s non libérée : état du paiement inconnu", order.number)
+        return False
+    order.set_status(Order.Status.CANCELLED)
+    return True
+
+
 def refund(order) -> None:
     try:
         client().v1.refunds.create(

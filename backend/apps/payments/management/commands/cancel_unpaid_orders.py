@@ -19,13 +19,6 @@ class Command(BaseCommand):
             status=Order.Status.PENDING, paid_at__isnull=True, created_at__lt=limit
         ).exclude(payment_intent_id="")
         count = 0
-        for order in stale:
-            try:  # dernière vérification : le paiement a peut-être réussi sans webhook
-                if svc.sync_order_from_intent(order, svc.retrieve_intent(order.payment_intent_id)):
-                    continue
-            except Exception:
-                pass
-            svc.cancel_intent(order.payment_intent_id)
-            order.set_status(Order.Status.CANCELLED)
-            count += 1
+        for order in stale:  # release_unpaid vérifie chez Stripe avant d'annuler
+            count += svc.release_unpaid(order)
         self.stdout.write(f"{count} commande(s) non payée(s) annulée(s).")

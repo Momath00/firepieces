@@ -87,6 +87,26 @@ class TestCheckout:
         assert product.stock == 8  # 2 libérés puis 2 réservés
         stripe_mock.v1.payment_intents.cancel.assert_called_once()
 
+    def test_new_attempt_keeps_previous_order_paid_at_stripe(self, customer_api, product, checkout_body, stripe_mock):
+        """Payée chez Stripe mais webhook pas encore reçu : ne jamais l'annuler."""
+        r = customer_api.post("/api/orders/", checkout_body, format="json").data
+        stripe_mock.succeed(Order.objects.get(number=r["order"]["number"]).payment_intent_id)
+        customer_api.post("/api/orders/", checkout_body, format="json")
+        first = Order.objects.get(number=r["order"]["number"])
+        assert first.status == Order.Status.PAID and first.paid_at and first.card_last4 == "4242"
+        stripe_mock.v1.payment_intents.cancel.assert_not_called()
+        product.refresh_from_db()
+        assert product.stock == 6  # les deux commandes gardent leur stock
+
+    def test_new_attempt_keeps_previous_order_if_stripe_unreachable(self, customer_api, product, checkout_body, stripe_mock):
+        import stripe
+
+        first = customer_api.post("/api/orders/", checkout_body, format="json").data["order"]["number"]
+        stripe_mock.v1.payment_intents.retrieve.side_effect = stripe.APIConnectionError("réseau")
+        customer_api.post("/api/orders/", checkout_body, format="json")
+        assert Order.objects.get(number=first).status == Order.Status.PENDING
+        stripe_mock.v1.payment_intents.cancel.assert_not_called()
+
     def test_stripe_failure_rolls_back_order_and_stock(self, customer_api, product, checkout_body, stripe_mock):
         import stripe
 
