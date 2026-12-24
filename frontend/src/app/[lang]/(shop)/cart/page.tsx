@@ -4,6 +4,7 @@ import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-reac
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductImage } from "@/components/shop/ProductImage";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatPrice } from "@/lib/format";
 import { cartSubtotal, FREE_SHIPPING_THRESHOLD, useCart } from "@/store/cart";
@@ -11,6 +12,10 @@ import { cartSubtotal, FREE_SHIPPING_THRESHOLD, useCart } from "@/store/cart";
 export default function CartPage() {
   const { lang, t } = useI18n();
   const { items, setQuantity, remove } = useCart();
+  const confirm = useConfirm();
+  const askRemove = async (id: number, name: string) => {
+    if (await confirm({ title: t.confirm.removeFromCart, item: name, confirmLabel: t.confirm.yesRemove })) remove(id);
+  };
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return <div className="container-page py-20 text-zinc-400">{t.common.loading}</div>;
@@ -51,7 +56,7 @@ export default function CartPage() {
                   <button className="grid size-9 place-items-center disabled:opacity-30" onClick={() => setQuantity(i.id, i.quantity + 1)} disabled={i.quantity >= i.stock}><Plus className="size-3.5" /></button>
                 </div>
                 <p className="w-24 font-semibold sm:text-right">{formatPrice(Number(i.price) * i.quantity, lang)}</p>
-                <button onClick={() => remove(i.id)} className="self-start text-zinc-400 hover:text-brand-600 sm:self-auto" aria-label={t.cart.remove}>
+                <button onClick={() => askRemove(i.id, i.name)} className="self-start text-zinc-400 hover:text-brand-600 sm:self-auto" aria-label={t.cart.remove}>
                   <Trash2 className="size-4" />
                 </button>
               </div>

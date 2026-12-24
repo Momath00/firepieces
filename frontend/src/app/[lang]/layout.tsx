@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -38,7 +39,7 @@ export default async function RootLayout({
   return (
     <html lang={lang} className={`${inter.variable} ${display.variable}`}>
       <body className="min-h-screen font-sans">
-        <I18nProvider lang={lang}>{children}</I18nProvider>
+        <I18nProvider lang={lang}><ConfirmProvider>{children}</ConfirmProvider></I18nProvider>
       </body>
     </html>
   );

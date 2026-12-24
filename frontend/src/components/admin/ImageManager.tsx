@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, GripVertical, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { adminFetch } from "@/lib/admin-api";
 import { errorMessages } from "@/lib/api";
@@ -20,6 +21,10 @@ export function ImageManager({
   const { t } = useI18n();
   const f = t.admin.productForm;
   const toast = useToast();
+  const confirm = useConfirm();
+  // Liste à jour même si un envoi se termine pendant que la confirmation est ouverte.
+  const latest = useRef(images);
+  latest.current = images;
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -74,7 +79,8 @@ export function ImageManager({
   };
 
   const remove = async (img: ProductImage) => {
-    onChange(images.filter((i) => i.id !== img.id));
+    if (!(await confirm({ title: t.confirm.deletePhoto, item: img.alt || undefined, message: t.confirm.irreversible }))) return;
+    onChange(latest.current.filter((i) => i.id !== img.id));
     await adminFetch(`${base}/${img.id}/`, { method: "DELETE" }).catch(() => toast(t.common.error, "error"));
   };
 

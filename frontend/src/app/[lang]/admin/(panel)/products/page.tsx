@@ -5,10 +5,13 @@ import { ChevronLeft, ChevronRight, Package, Pencil, Plus, Search, Trash2 } from
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { ProductWizard } from "@/components/admin/ProductWizard";
 import { PageHeader, Skeleton, Toggle, useToast } from "@/components/admin/ui";
 import { ProductImage } from "@/components/shop/ProductImage";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { adminFetch } from "@/lib/admin-api";
+import { errorMessages } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import type { AdminProduct, Paginated } from "@/lib/types";
 
@@ -20,6 +23,7 @@ function ProductsAdmin() {
   const { lang, t } = useI18n();
   const a = t.admin.products;
   const toast = useToast();
+  const confirm = useConfirm();
   const router = useRouter();
   const params = useSearchParams();
   const [data, setData] = useState<Paginated<AdminProduct> | null>(null);
@@ -32,6 +36,14 @@ function ProductsAdmin() {
     v ? next.set(k, v) : next.delete(k);
     if (k !== "page") next.delete("page");
     router.replace(`?${next}`);
+  };
+
+  // `?new=1` (ancienne adresse /products/new) ouvre directement la fenêtre de création.
+  const creating = params.get("new") === "1";
+  const setWizard = (open: boolean) => {
+    const next = new URLSearchParams(params.toString());
+    open ? next.set("new", "1") : next.delete("new");
+    router.replace(`?${next}`, { scroll: false });
   };
 
   const load = useCallback(() => {
@@ -49,10 +61,14 @@ function ProductsAdmin() {
   };
 
   const remove = async (p: AdminProduct) => {
-    if (!confirm(a.confirmDelete)) return;
-    await adminFetch(`/admin/products/${p.id}/`, { method: "DELETE" });
-    toast(`${p.sku} ✓`);
-    load();
+    if (!(await confirm({ title: a.confirmDelete, item: `${p.name} · ${p.sku}`, message: t.confirm.irreversible }))) return;
+    try {
+      await adminFetch(`/admin/products/${p.id}/`, { method: "DELETE" });
+      toast(`${p.sku} ✓`);
+      load();
+    } catch (err) {
+      toast(errorMessages(err)[0] ?? t.common.error, "error");
+    }
   };
 
   const pages = data ? Math.max(1, Math.ceil(data.count / 24)) : 1;
@@ -62,8 +78,10 @@ function ProductsAdmin() {
       <PageHeader
         title={a.title}
         subtitle={data ? t.catalog.results(data.count) : undefined}
-        actions={<Link href={`/${lang}/admin/products/new`} className="btn-primary"><Plus className="size-4" /> {a.new}</Link>}
+        actions={<button type="button" onClick={() => setWizard(true)} className="btn-primary"><Plus className="size-4" /> {a.new}</button>}
       />
+
+      {creating && <ProductWizard onSaved={load} onClose={() => setWizard(false)} />}
 
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-zinc-100 p-4">

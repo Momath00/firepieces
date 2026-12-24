@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Panel, Skeleton, StatusBadge, STATUS_DOT, useToast } from "@/components/admin/ui";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { adminFetch } from "@/lib/admin-api";
 import { errorMessages } from "@/lib/api";
@@ -18,6 +19,7 @@ export default function OrderDetailPage() {
   const { lang, t } = useI18n();
   const o = t.admin.orders;
   const toast = useToast();
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [tracking, setTracking] = useState("");
@@ -38,6 +40,19 @@ export default function OrderDetailPage() {
     } catch (err) {
       toast(errorMessages(err)[0] ?? t.common.error, "error");
     }
+  };
+
+  const changeStatus = async (status: OrderStatus) => {
+    if (status === "cancelled") {
+      const ok = await confirm({
+        title: o.confirmCancel,
+        item: order.number,
+        message: order.paid_at ? o.refundWarning : o.cancelWarning,
+        confirmLabel: o.confirmCancelYes,
+      });
+      if (!ok) return;
+    }
+    await update({ status });
   };
 
   const cancelled = order.status === "cancelled";
@@ -123,7 +138,7 @@ export default function OrderDetailPage() {
                   <button
                     key={s}
                     disabled={cancelled}
-                    onClick={() => (s !== "cancelled" || confirm(order.paid_at ? o.refundWarning : o.cancelWarning)) && update({ status: s })}
+                    onClick={() => changeStatus(s)}
                     className={clsx(
                       "flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm font-medium transition disabled:opacity-50",
                       order.status === s ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 hover:border-zinc-400",

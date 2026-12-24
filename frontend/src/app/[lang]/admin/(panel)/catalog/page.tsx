@@ -5,6 +5,7 @@ import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader, useToast } from "@/components/admin/ui";
 import { CategoryIcon, ICON_NAMES } from "@/components/ui/CategoryIcon";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { adminFetch } from "@/lib/admin-api";
 import { errorMessages } from "@/lib/api";
@@ -17,6 +18,7 @@ export default function CatalogAdmin() {
   const { lang, t } = useI18n();
   const c = t.admin.catalog;
   const toast = useToast();
+  const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>("categories");
   const [rows, setRows] = useState<Row[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -44,7 +46,7 @@ export default function CatalogAdmin() {
   };
 
   const remove = async (row: Row) => {
-    if (!confirm(c.confirmDelete)) return;
+    if (!(await confirm({ title: c.confirmDelete, item: lang === "en" && row.name_en ? row.name_en : row.name, message: t.confirm.irreversible }))) return;
     try {
       await adminFetch(`/admin/${tab}/${row.id}/`, { method: "DELETE" });
       load();
