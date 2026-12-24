@@ -52,7 +52,7 @@ export function ProductGallery({ images, alt, icon }: { images: Img[]; alt: stri
                 i === active ? "border-brand-500" : "border-transparent opacity-70 ring-1 ring-zinc-200 hover:opacity-100",
               )}
             >
-              <ProductImage src={img.image} alt={img.alt || alt} className="p-1.5" />
+              <ProductImage src={img.image} alt={img.alt || alt} padding="p-1.5" />
             </button>
           ))}
         </div>
@@ -159,7 +159,7 @@ function Lightbox({
         <div className="flex justify-center gap-2 overflow-x-auto p-4">
           {images.map((im, i) => (
             <button key={im.id} onClick={() => { setZoom(false); onIndex(i); }} className={clsx("size-16 shrink-0 overflow-hidden rounded-lg bg-white transition", i === index ? "ring-2 ring-brand-500" : "opacity-50 hover:opacity-100")}>
-              <ProductImage src={im.image} alt={im.alt || alt} className="p-1" />
+              <ProductImage src={im.image} alt={im.alt || alt} padding="p-1" />
             </button>
           ))}
         </div>

@@ -452,7 +452,7 @@ const fr = {
       imagesCount: (n: number, max: number) => `${n} / ${max} photos`,
       name: "Nom",
       nameEn: "Nom (anglais)",
-      sku: "SKU",
+      sku: "SKU (unité de gestion de stock)",
       mpn: "N° pièce fabricant",
       shortDescription: "Résumé",
       shortDescriptionEn: "Résumé (anglais)",

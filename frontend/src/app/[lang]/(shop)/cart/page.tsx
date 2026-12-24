@@ -42,7 +42,7 @@ export default function CartPage() {
           {items.map((i) => (
             <li key={i.id} className="flex gap-4 p-4 sm:p-5">
               <Link href={`/${lang}/products/${i.slug}`} className="size-24 shrink-0 overflow-hidden rounded-xl border border-zinc-100">
-                <ProductImage src={i.image} alt={i.name} className="p-2" />
+                <ProductImage src={i.image} alt={i.name} padding="p-2" />
               </Link>
               <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
                 <div className="flex-1">

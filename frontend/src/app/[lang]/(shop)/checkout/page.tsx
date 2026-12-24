@@ -160,7 +160,7 @@ export default function CheckoutPage() {
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3">
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-zinc-100">
-                  <ProductImage src={i.image} alt={i.name} className="p-1" />
+                  <ProductImage src={i.image} alt={i.name} padding="p-1" />
                   <span className="absolute -top-0 -right-0 grid size-5 place-items-center rounded-bl-lg bg-zinc-900 text-[10px] font-bold text-white">{i.quantity}</span>
                 </div>
                 <p className="line-clamp-2 flex-1 text-sm">{i.name}</p>

@@ -122,7 +122,7 @@ function ProductsAdmin() {
                   <td className="px-5 py-3">
                     <Link href={`/${lang}/admin/products/${p.id}`} className="flex items-center gap-3">
                       <span className="size-11 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-white">
-                        <ProductImage src={p.images[0]?.image ?? null} alt={p.name} className="p-1" />
+                        <ProductImage src={p.images[0]?.image ?? null} alt={p.name} padding="p-1" />
                       </span>
                       <span className="min-w-0">
                         <span className="block max-w-xs truncate font-medium group-hover:text-brand-700">{p.name}</span>

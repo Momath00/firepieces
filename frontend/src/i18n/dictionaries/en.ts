@@ -450,7 +450,7 @@ const en: Dictionary = {
       imagesCount: (n: number, max: number) => `${n} / ${max} photos`,
       name: "Name (French)",
       nameEn: "Name (English)",
-      sku: "SKU",
+      sku: "SKU (stock keeping unit)",
       mpn: "Manufacturer part #",
       shortDescription: "Summary (French)",
       shortDescriptionEn: "Summary (English)",

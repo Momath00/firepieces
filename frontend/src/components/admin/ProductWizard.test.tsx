@@ -24,7 +24,7 @@ function setup(create: () => Promise<unknown>) {
 
 async function fillUntilCreate() {
   await userEvent.type(screen.getByLabelText("Nom"), "Buse");
-  await userEvent.type(screen.getByLabelText("SKU"), "B-1");
+  await userEvent.type(screen.getByLabelText(/^SKU/), "B-1");
   await click("Suivant");
   await userEvent.type(screen.getByLabelText("Prix ($)"), "12.5");
   await click("Suivant");
